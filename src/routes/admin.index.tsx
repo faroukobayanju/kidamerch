@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowUpRight, PackagePlus, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, Boxes, ChartNoAxesCombined, CircleDollarSign, PackagePlus, ShoppingBag, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Area,
@@ -33,26 +33,31 @@ export const Route = createFileRoute("/admin/")({
 function Kpi({
   label,
   value,
-  delta,
+  detail,
+  icon: Icon,
   index,
 }: {
   label: string;
   value: string;
-  delta: string;
+  detail: string;
+  icon: typeof Boxes;
   index: number;
 }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -3, scale: 1.01 }}
       transition={{ duration: 0.4, ease: EASE, delay: index * 0.06 }}
-      className="rounded-md border border-border bg-surface p-5 shadow-elevate"
+      className="dashboard-kpi relative overflow-hidden rounded-lg border border-border bg-surface p-5 shadow-elevate"
     >
-      <p className="eyebrow text-[10px] text-muted-foreground">{label}</p>
-      <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="eyebrow text-[10px] text-muted-foreground">{label}</p>
+        <span className="grid h-9 w-9 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-primary"><Icon size={16} /></span>
+      </div>
+      <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
       <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-        <ArrowUpRight size={13} className="text-emerald-500" />
-        {delta}
+        <ArrowUpRight size={13} className="text-primary" /> {detail}
       </p>
     </motion.div>
   );
@@ -96,6 +101,7 @@ function Dashboard() {
     { label: "Categories", value: String(categories.length) },
     { label: "Avg. price", value: formatPrice(avgPrice) },
   ];
+  const activeCount = products.filter((p) => p.status === "Active").length;
 
   return (
     <AdminShell
@@ -113,13 +119,14 @@ function Dashboard() {
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Total revenue" value={formatPrice(revenue)} delta="12.4% vs prev." index={0} />
-        <Kpi label="Orders" value={String(orders.length)} delta="8 new this week" index={1} />
-        <Kpi label="Avg. order value" value={formatPrice(aov)} delta="3.1% vs prev." index={2} />
+        <Kpi label="Total revenue" value={formatPrice(revenue)} detail={`${paid.length} completed / open orders`} icon={CircleDollarSign} index={0} />
+        <Kpi label="Orders" value={String(orders.length)} detail="All orders received" icon={ShoppingBag} index={1} />
+        <Kpi label="Avg. order value" value={formatPrice(aov)} detail="Across non-cancelled orders" icon={ChartNoAxesCombined} index={2} />
         <Kpi
           label="Active products"
-          value={String(products.filter((p) => p.status === "Active").length)}
-          delta={`${categories.length} categories`}
+          value={String(activeCount)}
+          detail={`${products.length} products in catalogue`}
+          icon={Boxes}
           index={3}
         />
       </div>

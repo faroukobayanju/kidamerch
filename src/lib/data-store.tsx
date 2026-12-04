@@ -231,7 +231,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setIsAdmin(false);
         return;
       }
-      const { data } = await supabase!.from("admins").select("id").eq("id", userId).maybeSingle();
+      const { data, error } = await supabase!
+        .from("admins")
+        .select("id")
+        .eq("id", userId)
+        .maybeSingle();
+      if (error) {
+        console.error("[admin] Could not verify admin access:", error.message, error.code);
+        setIsAdmin(false);
+        return;
+      }
       setIsAdmin(Boolean(data));
     };
 
@@ -295,11 +304,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
 
     // Authenticated — but only allow-listed users may enter the dashboard.
-    const { data: admin } = await supabase
+    const { data: admin, error: adminError } = await supabase
       .from("admins")
       .select("id")
       .eq("id", data.user.id)
       .maybeSingle();
+
+    if (adminError) {
+      console.error("[admin] Could not verify admin access:", adminError.message, adminError.code);
+      await supabase.auth.signOut();
+      setIsAdmin(false);
+      return {
+        ok: false,
+        error: `Could not verify admin access (${adminError.code ?? "database error"}): ${adminError.message}`,
+      };
+    }
 
     if (!admin) {
       await supabase.auth.signOut();

@@ -24,7 +24,7 @@ export function WishlistButton({
         e.stopPropagation();
         toggleWishlist(product);
       }}
-      className={`grid h-11 w-11 place-items-center rounded-full border border-border bg-background/85 backdrop-blur-sm transition-colors duration-200 hover:border-primary ${className}`}
+      className={`liquid-control grid h-11 w-11 place-items-center rounded-full border border-border bg-background/75 text-foreground ${className}`}
     >
       <motion.span
         key={String(wished)}
@@ -59,7 +59,7 @@ export function ProductCard({ product }: { product: Product }) {
         params={{ id: product.id }}
         className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       >
-        <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-border bg-surface-2">
+        <div className="liquid-surface relative aspect-[4/5] overflow-hidden rounded-lg">
           <img
             src={product.images[0]}
             alt={product.name}
@@ -97,7 +97,7 @@ export function ProductCard({ product }: { product: Product }) {
                 e.preventDefault();
                 addToCart(product, product.variants[0] ?? null);
               }}
-              className="eyebrow h-11 w-full rounded-sm bg-primary text-primary-foreground transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
+              className="liquid-control liquid-primary-control eyebrow h-11 w-full rounded-md bg-primary text-primary-foreground disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
             >
               {product.inStock ? "Add to cart" : "Unavailable"}
             </button>

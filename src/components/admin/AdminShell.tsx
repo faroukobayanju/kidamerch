@@ -13,7 +13,6 @@ import {
   Users,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { ThemeToggle } from "@/components/theme";
 import { Logo } from "@/components/Logo";
 import { EASE } from "@/components/Reveal";
 import { useData } from "@/lib/data-store";
@@ -71,10 +70,10 @@ export function AdminShell({
             key={item.to}
             to={item.to as "/admin"}
             onClick={() => setMobileNav(false)}
-            className={`group relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium transition-colors ${
+            className={`group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
               active
-                ? "bg-secondary text-foreground"
-                : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                ? "admin-nav-active bg-secondary text-foreground"
+                : "text-muted-foreground hover:translate-x-0.5 hover:bg-secondary/60 hover:text-foreground"
             }`}
           >
             {active && (
@@ -116,8 +115,8 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-screen w-full bg-surface-2">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-surface lg:block">
+    <div className="admin-workspace flex min-h-screen w-full bg-surface-2">
+      <aside className="admin-sidebar sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-surface lg:block">
         {sidebar}
       </aside>
 
@@ -140,8 +139,8 @@ export function AdminShell({
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur-md">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="admin-topbar sticky top-0 z-40 border-b border-border bg-surface/90 shadow-sm backdrop-blur-xl">
           <div className="flex items-center gap-3 px-4 py-3.5 md:px-6">
             <button
               type="button"
@@ -152,16 +151,15 @@ export function AdminShell({
               <Menu size={16} />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="eyebrow text-[9px] text-muted-foreground">Admin</p>
+              <p className="eyebrow flex items-center gap-2 text-[9px] text-muted-foreground"><span className="admin-live-dot" /> KIDA CONTROL / ADMIN</p>
               <h1 className="truncate text-lg font-semibold tracking-tight">{title}</h1>
             </div>
             <div className="hidden items-center gap-2 sm:flex">{actions}</div>
-            <ThemeToggle />
           </div>
           {actions && <div className="flex items-center gap-2 px-4 pb-3 sm:hidden">{actions}</div>}
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 md:py-8">
+        <main className="admin-main mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 md:px-8 md:py-9">
           {description && (
             <p className="mb-6 max-w-2xl text-sm text-muted-foreground">{description}</p>
           )}

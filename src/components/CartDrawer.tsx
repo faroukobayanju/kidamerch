@@ -40,7 +40,7 @@ export function CartDrawer() {
           <motion.aside
             role="dialog"
             aria-label="Cart"
-            className="fixed inset-y-0 right-0 z-[90] flex w-full flex-col bg-background sm:w-[420px] lg:w-[460px] sm:border-l sm:border-border"
+            className="liquid-surface fixed inset-y-0 right-0 z-[90] flex w-full flex-col sm:w-[420px] lg:w-[460px] sm:border-l sm:border-border"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -52,7 +52,7 @@ export function CartDrawer() {
                 type="button"
                 aria-label="Close cart"
                 onClick={() => setCartOpen(false)}
-                className="grid h-11 w-11 place-items-center rounded-full border border-border"
+                className="liquid-control grid h-11 w-11 place-items-center rounded-full border border-border"
               >
                 <X size={18} />
               </button>
@@ -66,7 +66,7 @@ export function CartDrawer() {
                   <Link
                     to="/shop"
                     onClick={() => setCartOpen(false)}
-                    className="eyebrow rounded-sm bg-primary px-6 py-3.5 text-primary-foreground"
+                  className="liquid-control liquid-primary-control eyebrow rounded-md bg-primary px-6 py-3.5 text-primary-foreground"
                   >
                     Shop the collection
                   </Link>
@@ -133,14 +133,14 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={orderOnWhatsApp}
-                  className="eyebrow mt-5 flex w-full items-center justify-center gap-2 rounded-sm bg-primary py-4 text-center text-primary-foreground transition-opacity duration-200 hover:opacity-90"
+                  className="liquid-control liquid-primary-control eyebrow mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-primary py-4 text-center text-primary-foreground"
                 >
                   <WhatsAppIcon size={16} /> Order on WhatsApp
                 </button>
                 <Link
                   to="/checkout"
                   onClick={() => setCartOpen(false)}
-                  className="eyebrow mt-3 block rounded-sm border border-border py-4 text-center transition-colors duration-200 hover:bg-secondary"
+                  className="liquid-control eyebrow mt-3 block rounded-md border border-border py-4 text-center"
                 >
                   Add delivery details
                 </Link>

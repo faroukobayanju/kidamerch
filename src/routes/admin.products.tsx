@@ -223,7 +223,7 @@ function ProductsPage() {
       }
     >
       <Panel>
-        <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface p-4 md:p-5">
           <div className="relative min-w-[180px] flex-1">
             <Search
               size={15}
@@ -327,8 +327,8 @@ function ProductsPage() {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+          <div className="overflow-x-auto p-2 md:p-3">
+            <table className="w-full min-w-[760px] text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-secondary/50">
               <thead>
                 <tr className="border-b border-border text-left">
                   <th className="w-10 px-4 py-3">
@@ -359,7 +359,7 @@ function ProductsPage() {
                 {rows.map((p) => (
                   <tr
                     key={p.id}
-                    className="border-b border-border last:border-0 hover:bg-secondary/40"
+                    className="border-b border-border/70 last:border-0"
                   >
                     <td className="px-4 py-3">
                       <input

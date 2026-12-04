@@ -8,7 +8,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -157,6 +157,8 @@ function Shell() {
 
   return (
     <>
+      <ScrollProgress />
+      <ClickFeedback />
       {!introDone && <IntroLoader onDone={() => setIntroDone(true)} />}
       <Nav />
       <CartDrawer />
@@ -175,4 +177,44 @@ function Shell() {
       <Footer />
     </>
   );
+}
+
+function ScrollProgress() {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
+
+  if (reduce) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="fixed inset-x-0 top-0 z-[90] h-[2px] origin-left bg-[#9ec9ff] shadow-[0_0_12px_rgba(158,201,255,.7)]"
+      style={{ scaleX }}
+    />
+  );
+}
+
+function ClickFeedback() {
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce) return;
+
+    const animateClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const control = event.target.closest<HTMLElement>("a, button, [role='button']");
+      if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
+
+      control.animate(
+        [{ scale: "1" }, { scale: "0.96" }, { scale: "1" }],
+        { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      );
+    };
+
+    document.addEventListener("click", animateClick, true);
+    return () => document.removeEventListener("click", animateClick, true);
+  }, [reduce]);
+
+  return null;
 }

@@ -32,7 +32,7 @@ export function Field({
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-md border border-border bg-surface shadow-elevate ${className}`}>
+    <section className={`admin-panel rounded-lg border border-border bg-surface shadow-elevate ${className}`}>
       {children}
     </section>
   );
@@ -231,8 +231,8 @@ export function ConfirmDialog({
 }
 
 export const btnPrimary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50";
+  "liquid-control liquid-primary-control inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 export const btnGhost =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-sm border border-border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-50";
+  "liquid-control inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border px-4 text-sm font-semibold text-foreground disabled:opacity-50";
 export const btnSubtle =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+  "liquid-control inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground";

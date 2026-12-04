@@ -22,7 +22,7 @@ export function Logo({
       alt={alt}
       width={1024}
       height={1024}
-      className={`shrink-0 object-contain [filter:drop-shadow(0_1px_2px_rgb(2_34_74_/_0.28))] dark:[filter:drop-shadow(0_0_10px_rgb(200_220_245_/_0.35))] ${className}`}
+      className={`shrink-0 object-cover [filter:drop-shadow(0_1px_2px_rgb(2_34_74_/_0.28))] dark:[filter:drop-shadow(0_0_10px_rgb(200_220_245_/_0.35))] ${className}`}
     />
   );
 }

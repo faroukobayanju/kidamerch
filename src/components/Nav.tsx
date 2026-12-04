@@ -1,8 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { ThemeToggle } from "./theme";
 import { Logo } from "./Logo";
 import { useStore } from "@/lib/store";
 import { formatPrice } from "@/data/products";
@@ -16,6 +15,7 @@ const LINKS = [
 
 export function Nav() {
   const { cartCount, setCartOpen, bump, wishlist } = useStore();
+  const isHome = useRouterState({ select: (state) => state.location.pathname === "/" });
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -37,19 +37,15 @@ export function Nav() {
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          scrolled ? "glass-bar border-b border-border" : "border-b border-transparent"
-        }`}
-      >
+      <header className="site-glass-header fixed inset-x-0 top-0 z-50 transition-all duration-500">
         <div
-          className={`mx-auto flex max-w-7xl items-center gap-4 px-5 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-8 ${
-            scrolled ? "h-16" : "h-24"
-          }`}
+          className={`site-glass-shell flex w-full items-center gap-3 border-x-0 border-t-0 px-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-4 sm:px-7 ${
+            isHome ? "site-glass-home" : ""
+          } ${scrolled ? "h-16" : "h-20"}`}
         >
           <Link to="/" aria-label="KIDA — home" className="mr-auto flex min-w-0 items-center">
             <Logo
-              className={`w-auto transition-all duration-300 ${scrolled ? "h-12" : "h-[68px]"}`}
+              className={`w-auto transition-all duration-300 ${scrolled ? "h-11" : "h-[58px]"}`}
             />
           </Link>
 
@@ -71,7 +67,7 @@ export function Nav() {
               type="button"
               aria-label="Search products"
               onClick={() => setSearchOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full border border-border transition-colors duration-200 hover:bg-secondary"
+              className="liquid-control grid h-11 w-11 place-items-center rounded-full border border-border text-foreground"
             >
               <Search size={17} />
             </button>
@@ -79,7 +75,7 @@ export function Nav() {
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="relative hidden h-11 w-11 place-items-center rounded-full border border-border transition-colors duration-200 hover:bg-secondary sm:grid"
+              className="liquid-control relative hidden h-11 w-11 place-items-center rounded-full border border-border text-foreground sm:grid"
             >
               <Heart size={17} />
               {wishlist.length > 0 && (
@@ -89,13 +85,11 @@ export function Nav() {
               )}
             </Link>
 
-            <ThemeToggle />
-
             <motion.button
               type="button"
               aria-label={`Open cart, ${cartCount} items`}
               onClick={() => setCartOpen(true)}
-              className="relative grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground"
+              className="liquid-control liquid-primary-control relative grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground"
               key={bump}
               {...(reduce ? {} : { initial: { scale: 1 }, animate: { scale: [1, 1.16, 1] } })}
               transition={{ duration: 0.34, ease: EASE }}
@@ -112,7 +106,7 @@ export function Nav() {
               type="button"
               aria-label="Open menu"
               onClick={() => setMenuOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full border border-border transition-colors duration-200 hover:bg-secondary lg:hidden"
+              className="liquid-control grid h-11 w-11 place-items-center rounded-full border border-border text-foreground lg:hidden"
             >
               <Menu size={17} />
             </button>
@@ -131,7 +125,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[70] bg-background lg:hidden"
+          className="liquid-surface fixed inset-0 z-[70] lg:hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -207,7 +201,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[80] bg-background/95 backdrop-blur-md"
+          className="search-overlay fixed inset-0 z-[80]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -247,7 +241,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                     onClose();
                     navigate({ to: "/product/$id", params: { id: p.id } });
                   }}
-                  className="flex w-full items-center gap-4 rounded-sm p-2 text-left transition-colors duration-150 hover:bg-secondary"
+                  className="flex w-full items-center gap-4 rounded-md border border-transparent p-2 text-left transition-colors duration-200 hover:border-white/10 hover:bg-white/[0.055]"
                 >
                   <img
                     src={p.images[0]}
