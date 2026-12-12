@@ -138,7 +138,17 @@ create policy "admins delete product images" on storage.objects
   for delete using (bucket_id = 'product-images' and public.is_admin());
 
 -- ============================================================================
--- FINAL STEP — grant yourself admin access
+-- FINAL STEP — grant yourself admin accesscreate table if not exists public.admins (
+  id         uuid primary key references auth.users (id) on delete cascade,
+  email      text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admins enable row level security;
+
+-- Helper used by every admin policy below.
+create or replace function public.is_admin()
+…
 --
 --   1. Dashboard → Authentication → Users → "Add user"
 --      Create your account with a strong password and confirm the email.

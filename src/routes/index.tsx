@@ -113,10 +113,10 @@ function Hero() {
   const heroParallax = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 48]);
   const [heroImage, setHeroImage] = useState(0);
   const heroImages = [
-    { src: "/merch/1688_image_share_e517d9784410b380980220a5b9f9472a.jpg", alt: "Anime graphic jersey" },
-    { src: "/merch/1688_image_share_001d6412dda8f8327ca9801b66898fc7.jpg", alt: "Anime pendant necklace" },
-    { src: "/merch/1688_image_share_0f72c565085905de8d883b0e6f6d7395.jpg", alt: "Collectible anime figure" },
-    { src: "/merch/1688_image_share_27ca491fadcb7ea3704ceff6b05ee3b9.jpg", alt: "Anime cap" },
+    { src: "/merch/site/hero-jersey.jpg", alt: "Anime graphic jersey" },
+    { src: "/merch/site/hero-necklace.jpg", alt: "Anime pendant necklace" },
+    { src: "/merch/site/hero-figure.jpg", alt: "Collectible anime figure" },
+    { src: "/merch/site/hero-cap.jpg", alt: "Anime cap" },
   ];
   useEffect(() => {
     if (reduce) return;
@@ -352,7 +352,7 @@ function BrandStory() {
       <Reveal>
         <div className="relative mx-auto flex min-h-[360px] max-w-[1500px] items-end overflow-hidden rounded-2xl bg-[#171719] p-5 text-white sm:min-h-[560px] sm:rounded-[1.5rem] sm:p-12 lg:min-h-[660px] lg:p-16">
           <img
-            src="/merch/1688_image_share_75d54567c88312f8cf5374e67382e9ba.jpg"
+            src="/merch/site/feature-product.jpg"
             alt="KIDA accessories for your everyday look"
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover opacity-70"

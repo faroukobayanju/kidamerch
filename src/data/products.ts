@@ -43,7 +43,7 @@ export function setCatalogue(next: Product[]) {
 export const categories: { name: Category; blurb: string; image: string }[] = [
   { name: "Necklaces", blurb: "Anime pendants & chains", image: "/merch/cutouts/1688_image_share_001d6412dda8f8327ca9801b66898fc7.png" },
   { name: "Rings", blurb: "Character rings & bands", image: "/merch/cutouts/1688_image_share_2187685aa682c6f396bbf7f0c1789c98.png" },
-  { name: "Earrings", blurb: "Anime-inspired earrings", image: "/merch/1688_image_share_956963fdfa9280ef285a5ecdaa90e2e3.jpg" },
+  { name: "Earrings", blurb: "Anime-inspired earrings", image: "/merch/site/earrings.jpg" },
   { name: "Figures", blurb: "Collectible character figures", image: "/merch/cutouts/1688_image_share_0f72c565085905de8d883b0e6f6d7395.png" },
   { name: "Keychains", blurb: "Small keepsakes for your keys", image: "/merch/cutouts/1688_image_share_0d69884cc25d9c72512000af2b180738.png" },
   { name: "Accessories", blurb: "Wearables, caps & everyday extras", image: "/merch/cutouts/1688_image_share_1255005fdd3b705de0f80fcf46d7bd54.png" },
