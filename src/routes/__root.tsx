@@ -22,6 +22,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { IntroLoader } from "@/components/IntroLoader";
 import { EASE } from "@/components/Reveal";
+import { CustomerAuthProvider } from "@/lib/customer-auth";
 
 function NotFoundComponent() {
   return (
@@ -136,10 +137,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <DataProvider>
-          <StoreProvider>
-            <Shell />
-            <Toaster position="bottom-right" />
-          </StoreProvider>
+          <CustomerAuthProvider>
+            <StoreProvider>
+              <Shell />
+              <Toaster position="bottom-right" />
+            </StoreProvider>
+          </CustomerAuthProvider>
         </DataProvider>
       </ThemeProvider>
     </QueryClientProvider>

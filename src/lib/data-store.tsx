@@ -252,12 +252,57 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  /** Load the live catalogue from Postgres; falls back to local state on error. */
+  /** Keep the catalogue fresh across browsers and recover from transient API failures. */
   useEffect(() => {
     if (!isSupabaseConfigured) return;
-    void repo.fetchProducts().then((rows) => {
-      if (rows) setState((prev) => ({ ...prev, products: rows }));
-    });
+
+    let disposed = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let retry = 0;
+
+    const refresh = async () => {
+      const rows = await repo.fetchProducts();
+      if (disposed) return;
+      if (rows) {
+        retry = 0;
+        setState((prev) => ({ ...prev, products: rows }));
+        return;
+      }
+
+      // A failed/slow request should not leave this browser on stale local data indefinitely.
+      const delays = [2_000, 5_000, 15_000, 30_000];
+      const delay = delays[Math.min(retry, delays.length - 1)]!;
+      retry += 1;
+      retryTimer = setTimeout(() => void refresh(), delay);
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        if (retryTimer) clearTimeout(retryTimer);
+        void refresh();
+      }
+    };
+
+    void refresh();
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    // Realtime makes edits appear immediately in other open browsers when the
+    // products table is enabled for Supabase Realtime. Focus refresh remains a fallback.
+    const channel = supabase?.channel("catalogue-changes")
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () => {
+        if (retryTimer) clearTimeout(retryTimer);
+        void refresh();
+      })
+      .subscribe();
+
+    return () => {
+      disposed = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      if (channel) void supabase?.removeChannel(channel);
+    };
   }, []);
 
   /** Orders are admin-only under RLS, so refetch whenever admin status changes. */

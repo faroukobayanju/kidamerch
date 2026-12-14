@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Logo } from "./Logo";
 import { useStore } from "@/lib/store";
@@ -83,6 +83,10 @@ export function Nav() {
                   {wishlist.length}
                 </span>
               )}
+            </Link>
+
+            <Link to="/account" aria-label="Your account" className="liquid-control grid h-11 w-11 place-items-center rounded-full border border-border text-foreground">
+              <UserRound size={17} />
             </Link>
 
             <motion.button

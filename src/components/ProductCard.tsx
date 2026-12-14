@@ -80,7 +80,7 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           {!product.inStock && (
-            <span className="eyebrow absolute left-3 bottom-3 rounded-full bg-background px-3 py-1.5 text-[10px] text-muted-foreground">
+            <span className="eyebrow absolute left-3 bottom-3 rounded-full border border-red-400/25 bg-red-500/10 px-3 py-1.5 text-[10px] text-red-300">
               Sold out
             </span>
           )}

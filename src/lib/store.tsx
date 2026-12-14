@@ -9,6 +9,8 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { getProduct, type Product } from "@/data/products";
+import { supabase } from "@/lib/supabase";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 export type CartLine = { id: string; variant: string | null; qty: number };
 
@@ -42,6 +44,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [bump, setBump] = useState(0);
   const [hydrated, setHydrated] = useState(false);
+  const { user } = useCustomerAuth();
+  const [accountLoadedFor, setAccountLoadedFor] = useState<string | null>("guest");
 
   useEffect(() => {
     try {
@@ -56,14 +60,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  }, [cart, hydrated]);
+    let active = true;
+    if (!user) {
+      try {
+        const savedCart = localStorage.getItem(CART_KEY);
+        const savedWishlist = localStorage.getItem(WISH_KEY);
+        setCart(savedCart ? JSON.parse(savedCart) as CartLine[] : []);
+        setWishlist(savedWishlist ? JSON.parse(savedWishlist) as string[] : []);
+      } catch { /* ignore malformed guest storage */ }
+      setAccountLoadedFor("guest");
+      return () => { active = false; };
+    }
+    setAccountLoadedFor(null);
+    if (!supabase) return () => { active = false; };
+    void supabase.from("customer_profiles").select("cart, wishlist").eq("id", user.id).maybeSingle().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error("[customer] Could not load saved bag:", error.message);
+      if (data) {
+        setCart(Array.isArray(data.cart) ? data.cart as CartLine[] : []);
+        setWishlist(Array.isArray(data.wishlist) ? data.wishlist as string[] : []);
+      }
+      setAccountLoadedFor(user.id);
+    });
+    return () => { active = false; };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
-  }, [wishlist, hydrated]);
+    if (!user) localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    if (user && accountLoadedFor === user.id && supabase) void supabase.from("customer_profiles").update({ cart }).eq("id", user.id);
+  }, [cart, hydrated, user, accountLoadedFor]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!user) localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
+    if (user && accountLoadedFor === user.id && supabase) void supabase.from("customer_profiles").update({ wishlist }).eq("id", user.id);
+  }, [wishlist, hydrated, user, accountLoadedFor]);
 
   const addToCart = useCallback((product: Product, variant: string | null = null, qty = 1) => {
     setCart((prev) => {
@@ -101,10 +133,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         toast("Removed from wishlist", { description: product.name });
         return prev.filter((x) => x !== product.id);
       }
-      toast.success("Added to wishlist", { description: product.name });
+      toast.success(user ? "Added to wishlist" : "Saved on this device", {
+        description: user ? product.name : "Create an account to sync your wishlist across devices.",
+      });
       return [...prev, product.id];
     });
-  }, []);
+  }, [user]);
 
   const isWished = useCallback((id: string) => wishlist.includes(id), [wishlist]);
 

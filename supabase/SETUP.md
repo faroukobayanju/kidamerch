@@ -32,6 +32,12 @@ VITE_SUPABASE_ANON_KEY=eyJhbGci...
 two variables in your host's environment settings (Vercel → Settings →
 Environment Variables).
 
+In Supabase → **Authentication** → **URL Configuration**, set the production
+site URL to your Vercel domain and add `https://your-domain/account*` to the
+redirect URL allow list. Add your local development URL (for example
+`http://localhost:3000/account*`) too if you test signups locally. Signup sends
+confirmation links back to the same domain where the account was created.
+
 > Only ever use the **anon public** key here. The `service_role` key bypasses
 > every security policy and must never appear in frontend code.
 

@@ -8,6 +8,7 @@ import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { WhatsAppIcon } from "@/components/icons";
 import { buildOrderMessage, openWhatsApp, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { EASE } from "@/components/Reveal";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -32,6 +33,7 @@ type Details = { name: string; phone: string; address: string; note: string };
 function Checkout() {
   const { lines, subtotal, total, clearCart } = useStore();
   const { placeOrder } = useData();
+  const { user, loading: accountLoading } = useCustomerAuth();
   const [step, setStep] = useState(0);
   const [details, setDetails] = useState<Details>({
     name: "",
@@ -87,6 +89,13 @@ function Checkout() {
       </header>
 
       <StepIndicator step={step} />
+
+      {!user && !accountLoading && !empty && step === 0 && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-primary/20 bg-primary/5 px-4 py-3">
+          <p className="text-xs text-muted-foreground">Checking out as a guest? You can continue below. An account keeps your wishlist and order history synced.</p>
+          <Link to="/account" className="eyebrow shrink-0 text-[10px] text-primary">Sign in or create account →</Link>
+        </div>
+      )}
 
       {empty ? (
         <div className="mt-14 rounded-sm border border-dashed border-border py-20 text-center">

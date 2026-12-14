@@ -29,6 +29,34 @@ drop policy if exists "admins read own row" on public.admins;
 create policy "admins read own row" on public.admins
   for select using (id = auth.uid());
 
+-- ---------------------------------------------------------- customer accounts
+create table if not exists public.customer_profiles (
+  id         uuid primary key references auth.users (id) on delete cascade,
+  username   text not null,
+  cart       jsonb not null default '[]'::jsonb,
+  wishlist   text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+create unique index if not exists customer_profiles_username_idx
+  on public.customer_profiles (lower(username));
+alter table public.customer_profiles enable row level security;
+grant select, insert, update on public.customer_profiles to authenticated;
+drop policy if exists "customers manage own profile" on public.customer_profiles;
+create policy "customers manage own profile" on public.customer_profiles
+  for all to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+create or replace function public.create_customer_profile()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.customer_profiles (id, username)
+  values (new.id, coalesce(nullif(trim(new.raw_user_meta_data->>'username'), ''), split_part(new.email, '@', 1)))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists auth_user_customer_profile on auth.users;
+create trigger auth_user_customer_profile after insert on auth.users
+  for each row execute function public.create_customer_profile();
+
 -- ---------------------------------------------------------------- products
 create table if not exists public.products (
   id               uuid primary key default gen_random_uuid(),
@@ -52,10 +80,15 @@ create index if not exists products_status_idx   on public.products (status);
 
 alter table public.products enable row level security;
 
+-- Let unauthenticated storefront visitors run SELECT; RLS below still limits
+-- them to published products. A policy alone does not grant table privileges.
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+
 -- Shoppers may read published products only.
 drop policy if exists "public reads active products" on public.products;
 create policy "public reads active products" on public.products
-  for select using (status <> 'Draft');
+  for select to anon, authenticated using (status <> 'Draft');
 
 -- Admins have full control.
 drop policy if exists "admins manage products" on public.products;
@@ -65,6 +98,7 @@ create policy "admins manage products" on public.products
 -- ------------------------------------------------------------------ orders
 create table if not exists public.orders (
   id             uuid primary key default gen_random_uuid(),
+  customer_id    uuid references auth.users (id) on delete set null,
   reference      text unique not null default 'KID-' || upper(substr(md5(random()::text), 1, 6)),
   customer_name  text not null,
   customer_phone text not null default '',
@@ -83,15 +117,27 @@ create table if not exists public.orders (
   created_at     timestamptz not null default now()
 );
 
+alter table public.orders add column if not exists customer_id uuid references auth.users (id) on delete set null;
+
 create index if not exists orders_created_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx  on public.orders (status);
 
 alter table public.orders enable row level security;
+grant select, insert on public.orders to anon;
+grant select, insert, update, delete on public.orders to authenticated;
 
 -- Anyone can place an order from the storefront...
 drop policy if exists "anyone creates orders" on public.orders;
-create policy "anyone creates orders" on public.orders
-  for insert with check (true);
+create policy "guests create orders" on public.orders
+  for insert to anon with check (customer_id is null);
+
+drop policy if exists "customers create own orders" on public.orders;
+create policy "customers create own orders" on public.orders
+  for insert to authenticated with check (customer_id = auth.uid());
+
+drop policy if exists "customers read own orders" on public.orders;
+create policy "customers read own orders" on public.orders
+  for select to authenticated using (customer_id = auth.uid());
 
 -- ...but only admins can read or modify them.
 drop policy if exists "admins read orders" on public.orders;
@@ -138,19 +184,9 @@ create policy "admins delete product images" on storage.objects
   for delete using (bucket_id = 'product-images' and public.is_admin());
 
 -- ============================================================================
--- FINAL STEP — grant yourself admin accesscreate table if not exists public.admins (
-  id         uuid primary key references auth.users (id) on delete cascade,
-  email      text not null,
-  created_at timestamptz not null default now()
-);
-
-alter table public.admins enable row level security;
-
--- Helper used by every admin policy below.
-create or replace function public.is_admin()
-…
+-- FINAL STEP — grant yourself admin access
 --
---   1. Dashboard → Authentication → Users → "Add user"
+--   1. Dashboard → Authentication → Users → Add user
 --      Create your account with a strong password and confirm the email.
 --   2. Copy that user's UID, then run:
 --

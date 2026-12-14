@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
-import { categories, formatPrice, type Product } from "@/data/products";
+import { categories, formatPrice } from "@/data/products";
 import { useData } from "@/lib/data-store";
 import { useStore } from "@/lib/store";
 import { EASE } from "@/components/Reveal";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
@@ -28,10 +29,11 @@ export const Route = createFileRoute("/wishlist")({
 function WishlistPage() {
   const { wishlist, toggleWishlist, addToCart } = useStore();
   const { getProductById } = useData();
+  const { user } = useCustomerAuth();
   const reduce = useReducedMotion();
   const items = wishlist
     .map((id) => getProductById(id))
-    .filter((product): product is Product => Boolean(product));
+    .filter((product) => product !== undefined);
   const previews = items.length
     ? items.slice(0, 3).map((product) => ({ name: product.name, image: product.images[0] }))
     : categories.slice(0, 3).map((category) => ({ name: category.name, image: category.image }));
@@ -71,6 +73,11 @@ function WishlistPage() {
                 {items.length} {items.length === 1 ? "piece" : "pieces"} saved
               </motion.span>
             </div>
+            {!user && <div className="mt-6 max-w-lg rounded-xl border border-white/15 bg-white/[0.04] p-4">
+              <p className="text-sm font-medium text-white/85">Keep your wishlist wherever you go.</p>
+              <p className="mt-1 text-xs leading-5 text-white/50">Your guest wishlist stays on this device. Create a free account to sync it and keep future preorder and online payment features ready for you.</p>
+              <Link to="/account" className="eyebrow mt-3 inline-flex items-center gap-2 text-[10px] text-[#9ec9ff]">Create an account <ArrowRight size={13} /></Link>
+            </div>}
           </motion.div>
 
           <div className="grid grid-cols-3 items-center gap-3 sm:gap-4 lg:pl-4">
@@ -127,7 +134,7 @@ function WishlistPage() {
             >
               <div className="pointer-events-none absolute inset-x-1/3 top-0 h-36 rounded-full bg-white/[0.04] blur-[75px]" />
               <motion.span
-                animate={reduce ? undefined : { y: [0, -5, 0], rotate: [0, -4, 4, 0] }}
+                {...(reduce ? {} : { animate: { y: [0, -5, 0], rotate: [0, -4, 4, 0] } })}
                 transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
                 className="relative grid h-16 w-16 place-items-center rounded-full border border-white/15 bg-white/[0.04]"
               >
@@ -160,8 +167,7 @@ function WishlistPage() {
                     initial={reduce ? false : { opacity: 0, y: 20, scale: 0.985 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     viewport={{ once: true, amount: 0.12 }}
-                    exit={reduce ? undefined : { opacity: 0, scale: 0.94, y: -10 }}
-                    whileHover={reduce ? undefined : { y: -5 }}
+                    {...(reduce ? {} : { exit: { opacity: 0, scale: 0.94, y: -10 }, whileHover: { y: -5 } })}
                     transition={{ duration: 0.38, delay: reduce ? 0 : (index % 3) * 0.06, ease: EASE }}
                     className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]"
                   >

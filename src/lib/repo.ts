@@ -230,6 +230,7 @@ export async function insertOrder(o: Order, phone = ""): Promise<Order | null> {
   const { data, error } = await supabase
     .from("orders")
     .insert({
+      customer_id: (await supabase.auth.getUser()).data.user?.id ?? null,
       customer_name: o.customerName,
       customer_email: o.customerEmail,
       customer_phone: phone,

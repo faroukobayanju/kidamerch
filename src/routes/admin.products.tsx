@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Copy, PackagePlus, Pencil, Search, Trash2 } from "lucide-react";
+import { Copy, ImagePlus, PackagePlus, Pencil, Search, Trash2, Upload, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -98,6 +98,10 @@ function ProductsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<string[] | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [bulkFiles, setBulkFiles] = useState<{ id: string; file: File; name: string; url: string }[]>([]);
+  const [bulkCategory, setBulkCategory] = useState(categories[0] ?? "Apparel");
+  const [bulkDragging, setBulkDragging] = useState(false);
+  const [bulkUploading, setBulkUploading] = useState(false);
 
   /**
    * Uploads picked photos to Supabase Storage and appends their public URLs.
@@ -137,6 +141,65 @@ function ProductsPage() {
       });
     }
     setUploading(false);
+  };
+
+  const addBulkFiles = (files: FileList | File[]) => {
+    const images = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    if (!images.length) {
+      toast.error("Choose image files to add products");
+      return;
+    }
+    setBulkFiles((current) => [
+      ...current,
+      ...images.map((file) => ({
+        id: `${file.name}-${file.lastModified}-${Math.random()}`,
+        file,
+        name: file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(),
+        url: "",
+      })),
+    ]);
+  };
+
+  const uploadBulkFiles = async () => {
+    if (!isSupabaseConfigured) {
+      toast.error("Image upload needs Supabase", {
+        description: "Add your credentials to .env before uploading product images.",
+      });
+      return;
+    }
+    const pending = bulkFiles.filter((item) => !item.url);
+    if (!pending.length) return;
+    setBulkUploading(true);
+    let failed = 0;
+    for (const item of pending) {
+      const url = await uploadProductImage(item.file);
+      if (url) setBulkFiles((current) => current.map((entry) => entry.id === item.id ? { ...entry, url } : entry));
+      else failed++;
+    }
+    setBulkUploading(false);
+    if (failed) toast.error(`${failed} image${failed === 1 ? "" : "s"} failed to upload`, { description: "Check your admin access and try again." });
+    else toast.success(`${pending.length} image${pending.length === 1 ? "" : "s"} uploaded`);
+  };
+
+  const createBulkProducts = () => {
+    const readyToCreate = bulkFiles.filter((item) => item.url && item.name.trim());
+    if (!readyToCreate.length) {
+      toast.error("Upload images and add a name to each product first");
+      return;
+    }
+    readyToCreate.forEach((item) => createProduct({
+      name: item.name.trim(),
+      category: bulkCategory,
+      price: 0,
+      compareAtPrice: null,
+      description: "",
+      status: "Draft",
+      stock: 0,
+      variants: [],
+      images: [item.url],
+    }));
+    toast.success(`${readyToCreate.length} drafts created`, { description: "Add price, description, and other details from the product list." });
+    setBulkFiles((current) => current.filter((item) => !readyToCreate.includes(item)));
   };
 
   const filtered = useMemo(() => {
@@ -222,6 +285,50 @@ function ProductsPage() {
         </button>
       }
     >
+      <Panel className="mb-5 overflow-hidden">
+        <div className="border-b border-border p-4 md:p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-sm bg-secondary text-primary"><ImagePlus size={17} /></span>
+            <div>
+              <h2 className="text-sm font-semibold">Bulk add products</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Drop a batch of product images to create drafts. Add each product’s price, description, and other details later.</p>
+            </div>
+          </div>
+          <div
+            onDragOver={(event) => { event.preventDefault(); setBulkDragging(true); }}
+            onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setBulkDragging(false); }}
+            onDrop={(event) => { event.preventDefault(); setBulkDragging(false); addBulkFiles(event.dataTransfer.files); }}
+            className={`mt-4 rounded-sm border border-dashed p-6 text-center transition-colors ${bulkDragging ? "border-primary bg-primary/5" : "border-border bg-surface-2"}`}
+          >
+            <Upload className="mx-auto text-muted-foreground" size={20} />
+            <p className="mt-2 text-sm font-medium">Drop multiple images here</p>
+            <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, WEBP and other image files</p>
+            <label className={`${btnSubtle} mt-3 inline-flex cursor-pointer`}>
+              Choose images
+              <input type="file" accept="image/*" multiple className="sr-only" onChange={(event) => { if (event.target.files) addBulkFiles(event.target.files); event.currentTarget.value = ""; }} />
+            </label>
+          </div>
+          {bulkFiles.length > 0 && <>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <Field label="Category"><select value={bulkCategory} onChange={(event) => setBulkCategory(event.target.value)} className={inputCls}>{categories.map((item) => <option key={item}>{item}</option>)}</select></Field>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium">{bulkFiles.length} image{bulkFiles.length === 1 ? "" : "s"} in this batch</p>
+              <div className="flex gap-2">
+                <button type="button" className={btnSubtle} disabled={bulkUploading || bulkFiles.every((item) => item.url)} onClick={() => void uploadBulkFiles()}>{bulkUploading ? "Uploading batch…" : "Upload images"}</button>
+                <button type="button" className={btnPrimary} disabled={bulkUploading || bulkFiles.some((item) => !item.url || !item.name.trim())} onClick={createBulkProducts}>Create {bulkFiles.length} drafts</button>
+              </div>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {bulkFiles.map((item) => <div key={item.id} className="flex min-w-0 items-center gap-2 rounded-sm border border-border p-2">
+                <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-sm bg-surface-2 text-muted-foreground">{item.url ? <img src={item.url} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={16} />}</div>
+                <input value={item.name} onChange={(event) => setBulkFiles((current) => current.map((entry) => entry.id === item.id ? { ...entry, name: event.target.value } : entry))} aria-label={`Product name for ${item.file.name}`} className={`${inputCls} min-w-0`} />
+                <button type="button" aria-label={`Remove ${item.file.name}`} onClick={() => setBulkFiles((current) => current.filter((entry) => entry.id !== item.id))} className={btnSubtle}><X size={14} /></button>
+              </div>)}
+            </div>
+          </>}
+        </div>
+      </Panel>
       <Panel>
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface p-4 md:p-5">
           <div className="relative min-w-[180px] flex-1">
